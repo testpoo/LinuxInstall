@@ -72,28 +72,13 @@
       <action name="Execute" command="~/.config/labwc/appfinder.py" />
     </keybind>
     <keybind key="W-1">
-      <action name="ShowMenu" menu="root-menu">
-        <position>
-          <x>center</x>
-          <y>10</y>
-        </position>
-      </action>
+      <action name="ShowMenu" menu="root-menu" />
     </keybind>
     <keybind key="W-2">
-      <action name="ShowMenu" menu="client-list-combined-menu">
-        <position>
-          <x>center</x>
-          <y>10</y>
-        </position>
-      </action>
+      <action name="ShowMenu" menu="client-list-combined-menu" />
     </keybind>
     <keybind key="W-3">
-      <action name="ShowMenu" menu="tools-menu">
-        <position>
-          <x>center</x>
-          <y>10</y>
-        </position>
-      </action>
+      <action name="ShowMenu" menu="tools-menu" />
     </keybind>
   </keyboard>
 
@@ -114,7 +99,7 @@
 
   <libinput>
     <device category="touchpad">
-      <sendEventsMode>no</sendEventsMode>
+      <sendEventsMode>yes</sendEventsMode>
     </device>
   </libinput>
 

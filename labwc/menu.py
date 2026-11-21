@@ -179,6 +179,7 @@ def applications():
 def tools():
     print('<openbox_pipe_menu>')
     # 输入法
+    rime_dict = {"wubi_pinyin":"五笔·拼音","luna_pinyin_simp":"明月拼音·简化字","wubi86":"五笔86"}
     ime = os.popen("fcitx5-remote -n").read().strip()
     if ime == "rime":
         ime = "中州韵"
@@ -189,6 +190,17 @@ def tools():
         print('<menu id="tools" label="英文" icon="fcitx_rime_latin">')
     else:
         print('<menu id="tools" label="' + ime + '" icon="fcitx-rime">')
+    allSchemas = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 ListAllSchemas").read().strip().split('"')
+    allSchemas = [schema for schema in allSchemas if allSchemas.index(schema)%2 !=0]
+    currentSchema = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 GetCurrentSchema").read().strip().replace('s "',"").replace('"',"")
+    print('<menu id="tools" label="' + rime_dict[currentSchema] + '" icon="fcitx_rime_im">')
+    for schema in allSchemas:
+        items(rime_dict[schema], "fcitx-rime", "busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 SetSchema s '" + schema  + "'")
+    print('<separator />')
+    items("重新部署", "fcitx_rime_deploy", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/deploy s ''")
+    items("同步", "fcitx_rime_sync", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/sync s ''")
+    print('</menu>')
+    print('<separator />')
     items("重新启动", "system-reboot", "fcitx5 -r")
     items("输入法设置", "system-config-keyboard", "fcitx5-configtool")
     items("退出", "system-log-out", "pkill fcitx5")
@@ -218,7 +230,7 @@ def tools():
         if ssid[1] in new_knowpass:
             items(ssid[1], ssid[2], "iwctl station wlan0 connect " + ssid[1])
         else:
-            items(ssid[1], ssid[2], "/home/poo/.config/labwc/wifi-pswd.py " + ssid[1])
+            items(ssid[1], ssid[2], "foot -T '输入无线网络 " + ssid[1] + " 的密码' -w 500x80 sh -c 'iwctl station wlan0 connect " + ssid[1] + ";read'")
     print('<item label="更新列表" icon="update-manager">')
     print('<action name="Execute" command="iwctl station wlan0 scan" />')
     print('</item>')

@@ -9,11 +9,11 @@ class LabwcBar(Gtk.Window):
         super().__init__()
         self.set_title("labwcbar")
         self.set_decorated(False)
-        self.height = 8
+        self.height = 5
 
         GtkLayerShell.init_for_window(self)
 
-        # 顶部居中，左右拉伸
+        # 顶部居中
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.TOP)
 
@@ -25,20 +25,20 @@ class LabwcBar(Gtk.Window):
         hbox.set_name("hbox")
         self.add(hbox)
 
-        self.root_btn = Gtk.Button(label="▬▬▬▬")
+        self.root_btn = Gtk.Button(label="████████")
         self.root_btn.set_relief(Gtk.ReliefStyle.NONE)
         self.root_btn.set_margin_start(5)
         hbox.pack_start(self.root_btn, False, False, 0)
         self.root_btn.connect("clicked", self.on_root_clicked)
 
-        self.window_btn = Gtk.Button(label="▬▬▬▬")
+        self.window_btn = Gtk.Button(label="████████")
         self.window_btn.set_relief(Gtk.ReliefStyle.NONE)
         self.window_btn.set_margin_start(5)
         self.window_btn.set_margin_end(5)
         hbox.pack_start(self.window_btn, False, False, 0)
         self.window_btn.connect("clicked", self.on_window_clicked)
 
-        self.tools_btn = Gtk.Button(label="▬▬▬▬")
+        self.tools_btn = Gtk.Button(label="████████")
         self.tools_btn.set_relief(Gtk.ReliefStyle.NONE)
         self.tools_btn.set_margin_end(5)
         hbox.pack_start(self.tools_btn, False, False, 0)
@@ -48,7 +48,7 @@ class LabwcBar(Gtk.Window):
         * {
             background-color: transparent;
             color: #222222;
-            font-size: 6px;
+            font-size: 4px;
         }
 
         #hbox {
@@ -66,7 +66,6 @@ class LabwcBar(Gtk.Window):
             border-image: none;
             box-shadow: none;
             outline: none;
-            background: transparent;
             padding: 0px;
             margin: 0px;
             min-height: 0px;
@@ -74,7 +73,7 @@ class LabwcBar(Gtk.Window):
         }
 
         button:hover {
-            background-color: rgba(180, 180, 180, 0.35);
+            background-color: transparent;
         }
 
         button:focus {
@@ -82,7 +81,7 @@ class LabwcBar(Gtk.Window):
         }
 
         button:active {
-            background-color: rgba(160, 160, 160, 0.5);
+            background-color: transparent;
         }
         """
 
