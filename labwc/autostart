@@ -10,6 +10,8 @@ swayidle -w \
 	resume 'wlopm --on \*' \
 	before-sleep 'swaylock -i /home/poo/图片/lock.svg -c 0F4C81' >/dev/null 2>&1 & 
 
+xfce4-panel >/dev/null 2>&1 &
+
 fcitx5 >/dev/null 2>&1 &
 
 gsettings set "org.gnome.desktop.interface" icon-theme "Colloid-Teal-Light"

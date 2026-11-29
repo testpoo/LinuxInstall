@@ -24,7 +24,7 @@ logouts = [
     {
         "Name": "重载",
         "Exec": "labwc -r",
-        "Icon": "sync-synchronizing"
+        "Icon": "reload"
     },
     {
         "Name": "退出",
@@ -165,7 +165,7 @@ def applications():
     print('<openbox_pipe_menu>')
     items("运行程序...", "system-search", "xfce4-appfinder")
     print('<separator />')
-    items("终端模拟器", "org.xfce.terminalemulator", "exo-open --launch TerminalEmulator")
+    items("终端模拟器", "org.xfce.terminalemulator", "lab-sensible-terminal")
     items("文件管理器", "org.xfce.filemanager", "exo-open --launch FileManager")
     items("网络浏览器", "org.xfce.webbrowser", "exo-open --launch WebBrowser")
     print('<separator />')
@@ -176,7 +176,7 @@ def applications():
     print('<menu id="about" label="关于Arch" icon="gnome-about-logo">')
     print('<separator label="关于Arch" />')
     for about in abouts:
-        items(about, "distributor-logo-archlinux", "")
+        items(about, "tags", "")
         #items(about, "tag-symbolic", "")
     print('</menu>')
     print('<menu id="logout" label="注销" icon="system-log-out">')
@@ -188,6 +188,7 @@ def applications():
 def tools():
     print('<openbox_pipe_menu>')
     # 输入法
+    rime_dict = {"wubi_pinyin":"五笔·拼音","luna_pinyin_simp":"明月拼音·简化字","wubi86":"五笔86"}
     ime = os.popen("fcitx5-remote -n").read().strip()
     if ime == "rime":
         ime = "中州韵"
@@ -198,6 +199,17 @@ def tools():
         print('<menu id="tools" label="英文" icon="fcitx_rime_latin">')
     else:
         print('<menu id="tools" label="' + ime + '" icon="fcitx-rime">')
+    allSchemas = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 ListAllSchemas").read().strip().split('"')
+    allSchemas = [schema for schema in allSchemas if allSchemas.index(schema)%2 !=0]
+    currentSchema = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 GetCurrentSchema").read().strip().replace('s "',"").replace('"',"")
+    print('<menu id="tools" label="' + rime_dict[currentSchema] + '" icon="fcitx_rime_im">')
+    for schema in allSchemas:
+        items(rime_dict[schema], "fcitx-rime", "busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 SetSchema s '" + schema  + "'")
+    print('<separator />')
+    items("重新部署", "fcitx_rime_deploy", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/deploy s ''")
+    items("同步", "fcitx_rime_sync", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/sync s ''")
+    print('</menu>')
+    print('<separator />')
     items("重新启动", "system-reboot", "fcitx5 -r")
     items("输入法设置", "system-config-keyboard", "fcitx5-configtool")
     items("退出", "system-log-out", "pkill fcitx5")
@@ -227,7 +239,7 @@ def tools():
         if ssid[1] in new_knowpass:
             items(ssid[1], ssid[2], "iwctl station wlan0 connect " + ssid[1])
         else:
-            items(ssid[1], ssid[2], "foot -T '输入WIFI密码' -w 500x80 sh -c 'iwctl station wlan0 connect " + ssid[1] + ";read'")
+            items(ssid[1], ssid[2], "foot -T '输入无线网络 " + ssid[1] + " 的密码' -w 500x80 sh -c 'iwctl station wlan0 connect " + ssid[1] + ";read'")
     print('<item label="更新列表" icon="update-manager">')
     print('<action name="Execute" command="iwctl station wlan0 scan" />')
     print('</item>')
@@ -286,7 +298,7 @@ def tools():
     items(light + "% 亮度", "display-brightness-symbolic", "")
 
     # 截图
-    items("截图工具", "accessories-screenshot-tool", "sh -c 'grim -g &quot;$(slurp)&quot; -s 1.25 - | wl-copy'")
+    items("截图工具", "accessories-screenshot", "sh -c 'grim -g &quot;$(slurp)&quot; -s 1.25 - | wl-copy'")
 
     # 触摸板
     if os.system("grep -q '<sendEventsMode>no<\\/sendEventsMode>$' ~/.config/labwc/rc.xml") == 0:
@@ -311,9 +323,12 @@ def tools():
         items(li[0], "image", "~/.config/labwc/settings.sh change-swaybg " + li[1])
     print('</menu>')
 
+    print('<separator />')
     # 时间
+    date = os.popen("date '+%m/%d|%H:%M'").read().strip()
     week = os.popen("date '+%V周|%A'").read().strip()
-    items(week, "time-admin", "/opt/xflunar/xflunar.py")
+    items(date, "date", "/opt/xflunar/xflunar.py")
+    items(week, "time", "/opt/xflunar/xflunar.py")
 
     print('<separator />')
     # 注销

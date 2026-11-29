@@ -155,7 +155,7 @@ def applications():
                         app_dicts[cat[0]].append(app[:-1])
 
     print('<openbox_pipe_menu>')
-    items("运行程序...", "system-search", "~/.config/labwc/appfinder.py")
+    items("运行程序...", "system-search", "xfce4-appfinder")
     print('<separator />')
     items("终端模拟器", "org.xfce.terminalemulator", "lab-sensible-terminal")
     items("文件管理器", "org.xfce.filemanager", "exo-open --launch FileManager")
@@ -176,36 +176,8 @@ def applications():
     print('</menu>')
     print('</openbox_pipe_menu>')
 
-def tools():
+def network():
     print('<openbox_pipe_menu>')
-    # 输入法
-    rime_dict = {"wubi_pinyin":"五笔·拼音","luna_pinyin_simp":"明月拼音·简化字","wubi86":"五笔86"}
-    ime = os.popen("fcitx5-remote -n").read().strip()
-    if ime == "rime":
-        ime = "中州韵"
-    IsAsciiMode = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 IsAsciiMode").read().strip()
-    if ime == "":
-        print('<menu id="tools" label="输入法" icon="input-keyboard">')
-    elif IsAsciiMode == "b true":
-        print('<menu id="tools" label="英文" icon="fcitx_rime_latin">')
-    else:
-        print('<menu id="tools" label="' + ime + '" icon="fcitx-rime">')
-    allSchemas = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 ListAllSchemas").read().strip().split('"')
-    allSchemas = [schema for schema in allSchemas if allSchemas.index(schema)%2 !=0]
-    currentSchema = os.popen("busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 GetCurrentSchema").read().strip().replace('s "',"").replace('"',"")
-    print('<menu id="tools" label="' + rime_dict[currentSchema] + '" icon="fcitx_rime_im">')
-    for schema in allSchemas:
-        items(rime_dict[schema], "fcitx-rime", "busctl --user call org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1 SetSchema s '" + schema  + "'")
-    print('<separator />')
-    items("重新部署", "fcitx_rime_deploy", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/deploy s ''")
-    items("同步", "fcitx_rime_sync", "busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetConfig sv fcitx://config/addon/rime/sync s ''")
-    print('</menu>')
-    print('<separator />')
-    items("重新启动", "system-reboot", "fcitx5 -r")
-    items("输入法设置", "system-config-keyboard", "fcitx5-configtool")
-    items("退出", "system-log-out", "pkill fcitx5")
-    print('</menu>')
-
     # 网络
     new_knowpass = []
     knowpass = os.popen("iwctl known-networks list").read()
@@ -215,6 +187,7 @@ def tools():
     new_ssids = []
     ssid_icons = ['network-wireless-signal-weak','network-wireless-signal-ok','network-wireless-signal-good','network-wireless-signal-excellent']
     ssids = os.popen("iwctl station wlan0 get-networks").read().strip()
+    choice_ssid = []
     if ssids == "No station on device: 'wlan0'":
         choice_ssid = ['*',"网络断开","network-wireless-offline"]
     else:
@@ -225,7 +198,9 @@ def tools():
             elif new_ssid != []:
                 new_ssid = ['',new_ssid[0],ssid_icons[int(len(new_ssid[2].split('\x1b[1;90m')[0]) - 1)]]
                 new_ssids.append(new_ssid)
-    print('<menu id="tools" label="' + choice_ssid[1] + '" icon="' + choice_ssid[2] + '">')
+    print('<separator label="WIFI列表" />')
+    if choice_ssid != []:
+        items(choice_ssid[1] + " ⭐", choice_ssid[2], "iwctl station wlan0 disconnect")
     for ssid in new_ssids:
         if ssid[1] in new_knowpass:
             items(ssid[1], ssid[2], "iwctl station wlan0 connect " + ssid[1])
@@ -237,17 +212,19 @@ def tools():
     print('<separator label="清除密码" />')
     for ssid in new_knowpass:
         items(ssid, "edit-clear", "iwctl known-networks " + ssid + " forget")
-    print('</menu>')
+    print('</openbox_pipe_menu>')
 
+def bluetooth():
+    print('<openbox_pipe_menu>')
     # 蓝牙
     status = os.popen("bluetoothctl show | grep 'Powered:'").read().split(":")[1].strip()
     bluetooth_device = os.popen("bluetoothctl devices Connected").read().strip()
     if status == "yes" and bluetooth_device != '':
-        print('<menu id="tools" label="启动|' + bluetooth_device.split(" ")[2] + '" icon="bluetooth-active">')
+        items("启动|" + bluetooth_device.split(" ")[2], "bluetooth-active", "")
     elif status == "yes" and bluetooth_device == '':
-        print('<menu id="tools" label="启动|未连接" icon="bluetooth">')
+        items("启动|未连接", "bluetooth", "")
     else:
-        print('<menu id="tools" label="蓝牙已关闭" icon="bluetooth-disabled">')
+        items("蓝牙已关闭", "bluetooth-disabled", "")
     if bluetooth_device != '':
         items("断开设备", "gtk-disconnect", "bluetoothctl disconnect " + bluetooth_device.split(" ")[1])
     items("蓝牙工具", "blueman", "foot -e bluetoothctl")
@@ -256,8 +233,10 @@ def tools():
         print('<separator label="已配对设备" />')
         for device in paired_devices.split("\n"):
             items(device.split(" ")[2], "blueman-device", "bluetoothctl connect " + device.split(" ")[1])
-    print('</menu>')
+    print('</openbox_pipe_menu>')
 
+def volume():
+    print('<openbox_pipe_menu>')
     # 声音
     volume = os.popen("wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk -F ': ' '{print $2*100}'").read().strip()
     if "MUTED" in os.popen("wpctl get-volume @DEFAULT_AUDIO_SINK@").read().strip() or volume == 0:
@@ -278,12 +257,14 @@ def tools():
         else:
             device =['audio-card',device[2].replace(".","")," ".join(device[3:])]
         ndevices.append(device)
-    print('<menu id="tools" label="' + volume + '% 声音" icon="' + volume_icon + '">')
+    items(volume + "% 声音", volume_icon, "")
     print('<separator label="默认声卡选择" />')
     for device in ndevices:
-        items(device[2], device[0], "wpctl set-default " + device[1])
-    print('</menu>')
+        items(device[2].replace("模拟立体声","").strip(), device[0], "wpctl set-default " + device[1])
+    print('</openbox_pipe_menu>')
 
+def tools():
+    print('<openbox_pipe_menu>')
     # 亮度
     light = os.popen("(brightnessctl get | awk '{print $1/192}')").read().strip()
     items(light + "% 亮度", "display-brightness-symbolic", "")
@@ -296,38 +277,15 @@ def tools():
         items("触摸板关闭", "touchpad-disabled-symbolic", "~/.config/labwc/settings.sh touchpad")
     else:
         items("触摸板打开", "input-touchpad-symbolic", "~/.config/labwc/settings.sh touchpad")
-
-    # 显示桌面
-    items("显示桌面", "user-desktop", "wtype -M logo -k d")
-
-    print('<separator />')
-    # 图片
-    list = []
-    target_dir = "/home/poo/图片"
-    entries = os.listdir(target_dir)
-    for name in entries:
-        full_path = os.path.join(target_dir, name)
-        if os.path.isfile(full_path): # 只取文件，排除文件夹
-            list.append((name, full_path))
-    print('<menu id="tools" label="设置背景" icon="image-adjust">')
-    for li in list:
-        items(li[0], "image", "~/.config/labwc/settings.sh change-swaybg " + li[1])
-    print('</menu>')
-
-    print('<separator />')
-    # 时间
-    date = os.popen("date '+%m/%d|%H:%M'").read().strip()
-    week = os.popen("date '+%V周|%A'").read().strip()
-    items(date, "date", "/opt/xflunar/xflunar.py")
-    items(week, "time", "/opt/xflunar/xflunar.py")
-
-    print('<separator />')
-    # 注销
-    for app in logouts:
-        items(app["Name"], app["Icon"], app["Exec"])
     print('</openbox_pipe_menu>')
 
 if sys.argv[1] == "applications":
     applications()
+elif sys.argv[1] == "network":
+    network()
+elif sys.argv[1] == "bluetooth":
+    bluetooth()
+elif sys.argv[1] == "volume":
+    volume()
 elif sys.argv[1] == "tools":
     tools()

@@ -69,33 +69,29 @@
       <action name="Execute" command="~/.config/labwc/settings.sh touchpad" />
     </keybind>
     <keybind key="W-s">
-      <action name="Execute" command="~/.config/labwc/appfinder.py" />
+      <action name="Execute" command="xfce4-appfinder" />
     </keybind>
     <keybind key="W-1">
-      <action name="ShowMenu" menu="root-menu" />
+      <action name="ShowMenu" menu="root-menu">
+        <position>
+          <x>0</x>
+          <y>-0</y>
+        </position>
+      </action>
     </keybind>
     <keybind key="W-2">
-      <action name="ShowMenu" menu="client-list-combined-menu" />
+      <action name="ShowMenu" menu="network-menu" />
     </keybind>
     <keybind key="W-3">
+      <action name="ShowMenu" menu="bluetooth-menu" />
+    </keybind>
+    <keybind key="W-4">
+      <action name="ShowMenu" menu="volume-menu" />
+    </keybind>
+    <keybind key="W-5">
       <action name="ShowMenu" menu="tools-menu" />
     </keybind>
   </keyboard>
-
-  <mouse>
-    <default />
-    <context name="Root">
-      <mousebind button="Left" action="Press">
-        <action name="ShowMenu" menu="root-menu" />
-      </mousebind>
-      <mousebind button="Middle" action="Press">
-        <action name="ShowMenu" menu="client-list-combined-menu"/>
-      </mousebind>
-      <mousebind button="Right" action="Press">
-        <action name="ShowMenu" menu="tools-menu" />
-      </mousebind>
-    </context>
-  </mouse>
 
   <libinput>
     <device category="touchpad">
