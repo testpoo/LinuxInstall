@@ -95,7 +95,7 @@
 
   <libinput>
     <device category="touchpad">
-      <sendEventsMode>yes</sendEventsMode>
+      <sendEventsMode>no</sendEventsMode>
     </device>
   </libinput>
 

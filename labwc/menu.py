@@ -205,7 +205,7 @@ def network():
         if ssid[1] in new_knowpass:
             items(ssid[1], ssid[2], "iwctl station wlan0 connect " + ssid[1])
         else:
-            items(ssid[1], ssid[2], "foot -T '输入无线网络 " + ssid[1] + " 的密码' -w 500x80 sh -c 'iwctl station wlan0 connect " + ssid[1] + ";read'")
+            items(ssid[1], ssid[2], "/home/poo/.config/labwc/wifi-pswd.py " + ssid[1])
     print('<item label="更新列表" icon="update-manager">')
     print('<action name="Execute" command="iwctl station wlan0 scan" />')
     print('</item>')

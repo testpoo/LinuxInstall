@@ -112,7 +112,7 @@ bluetooth() {
 
 tools() {
     echo "<icon>tools</icon>"
-    echo "<tool>蓝牙已关闭</tool>"
+    echo "<tool>亮度·截图·触摸板</tool>"
     echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
     echo "<iconclick>wtype -M logo -k 5</iconclick>"
 }
