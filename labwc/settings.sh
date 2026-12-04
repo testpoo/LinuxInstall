@@ -52,7 +52,7 @@ volume() {
     fi
     echo "<tool>音量：$volume%</tool>"
     echo "<iconclick>wtype -M logo -k 4</iconclick>"
-    echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
+    echo "<css>.genmon_image {margin-right:0px;margin-left:0px}</css>"
 }
 
 network() {
@@ -69,10 +69,10 @@ network() {
         fi
         echo "<tool>网络连接正常 $(iwctl station wlan0 show | grep 'Connected network' | awk -F' ' '{print $3}')</tool>"
     else
-	    echo "<icon>network-wireless-offline</icon>"
-	    echo "<tool>网络连接失败</tool>"
+        echo "<icon>network-wireless-offline</icon>"
+        echo "<tool>网络连接失败</tool>"
     fi
-    echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
+    echo "<css>.genmon_image {margin-right:0px;margin-left:0px}</css>"
     echo "<iconclick>wtype -M logo -k 2</iconclick>"
 }
 
@@ -89,7 +89,7 @@ bluetooth() {
         echo "<icon>bluetooth-disabled</icon>"
         echo "<tool>蓝牙已关闭</tool>"
     fi
-    echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
+    echo "<css>.genmon_image {margin-right:0px;margin-left:0px}</css>"
     echo "<iconclick>wtype -M logo -k 3</iconclick>"
 }
 
@@ -106,15 +106,8 @@ bluetooth() {
         echo "<icon>bluetooth-disabled</icon>"
         echo "<tool>蓝牙已关闭</tool>"
     fi
-    echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
+    echo "<css>.genmon_image {margin-right:0px;margin-left:0px}</css>"
     echo "<iconclick>wtype -M logo -k 3</iconclick>"
-}
-
-tools() {
-    echo "<icon>tools</icon>"
-    echo "<tool>亮度·截图·触摸板</tool>"
-    echo "<css>.genmon_image {margin-right:2px;margin-left:2px}</css>"
-    echo "<iconclick>wtype -M logo -k 5</iconclick>"
 }
 
 if [ "$1" = "light-notify" ]; then
@@ -133,6 +126,4 @@ elif [ "$1" = "network" ]; then
     network
 elif [ "$1" = "bluetooth" ]; then
     bluetooth
-elif [ "$1" = "tools" ]; then
-    tools
 fi

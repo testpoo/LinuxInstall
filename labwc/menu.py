@@ -219,6 +219,11 @@ def bluetooth():
     # 蓝牙
     status = os.popen("bluetoothctl show | grep 'Powered:'").read().split(":")[1].strip()
     bluetooth_device = os.popen("bluetoothctl devices Connected").read().strip()
+    if status == "no":
+        items("启动蓝牙", "bluetooth", "bluetoothctl power on")
+    else:
+        items("关闭蓝牙", "bluetooth-disabled", "bluetoothctl power off")
+    print('<separator />')
     if status == "yes" and bluetooth_device != '':
         items("启动|" + bluetooth_device.split(" ")[2], "bluetooth-active", "")
     elif status == "yes" and bluetooth_device == '':
@@ -229,7 +234,7 @@ def bluetooth():
         items("断开设备", "gtk-disconnect", "bluetoothctl disconnect " + bluetooth_device.split(" ")[1])
     items("蓝牙工具", "blueman", "foot -e bluetoothctl")
     paired_devices = os.popen("bluetoothctl devices Bonded").read().strip()
-    if paired_devices:
+    if paired_devices and status == "yes":
         print('<separator label="已配对设备" />')
         for device in paired_devices.split("\n"):
             items(device.split(" ")[2], "blueman-device", "bluetoothctl connect " + device.split(" ")[1])

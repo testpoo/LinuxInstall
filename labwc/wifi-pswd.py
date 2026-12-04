@@ -25,7 +25,7 @@ class WifiAuthDialog(Gtk.Window):
         self.entry_pw = Gtk.Entry()
         self.entry_pw.set_placeholder_text("请输入密码...")
         self.entry_pw.set_visibility(False)
-        self.btn_eye = Gtk.Button(label="👁")
+        self.btn_eye = Gtk.Button(label="👁️‍🗨️")
         self.btn_eye.connect("clicked", self.toggle_visible)
         hbox_pw.pack_start(self.entry_pw, True, True, 0)
         hbox_pw.pack_start(self.btn_eye, False, False, 1)
