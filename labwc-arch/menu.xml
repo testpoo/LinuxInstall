@@ -3,4 +3,6 @@
   <menu id="tools-menu" label="" icon="" execute="~/.config/labwc/menu.py tools" />
   <menu id="appwindows-menu" label="" icon="" execute="~/.config/labwc/menu.py appwindows" />
   <menu id="search-menu" label="" icon="" execute="~/.config/labwc/menu.py search" />
+  <menu id="appwindows-menu" label="" icon="" execute="~/.config/labwc/menu.py appwindows" />
+  <menu id="search-menu" label="" icon="" execute="~/.config/labwc/menu.py search" />
 </openbox_menu>

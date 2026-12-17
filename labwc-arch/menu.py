@@ -251,6 +251,11 @@ def tools():
     # 蓝牙
     status = os.popen("bluetoothctl show | grep 'Powered:'").read().split(":")[1].strip()
     bluetooth_device = os.popen("bluetoothctl devices Connected").read().strip()
+    if status == "no":
+        items("启动蓝牙", "bluetooth", "bluetoothctl power on")
+    else:
+        items("关闭蓝牙", "bluetooth-disabled", "bluetoothctl power off")
+    print('<separator />')
     if status == "yes" and bluetooth_device != '':
         print('<menu id="tools" label="启动|' + bluetooth_device.split(" ")[2] + '" icon="bluetooth-active">')
     elif status == "yes" and bluetooth_device == '':
@@ -261,7 +266,7 @@ def tools():
         items("断开设备", "gtk-disconnect", "bluetoothctl disconnect " + bluetooth_device.split(" ")[1])
     items("蓝牙工具", "blueman", "foot -e bluetoothctl")
     paired_devices = os.popen("bluetoothctl devices Bonded").read().strip()
-    if paired_devices:
+    if paired_devices and status == "yes":
         print('<separator label="已配对设备" />')
         for device in paired_devices.split("\n"):
             items(device.split(" ")[2], "blueman-device", "bluetoothctl connect " + device.split(" ")[1])
@@ -290,7 +295,7 @@ def tools():
     print('<menu id="tools" label="' + volume + '% 声音" icon="' + volume_icon + '">')
     print('<separator label="默认声卡选择" />')
     for device in ndevices:
-        items(device[2], device[0], "wpctl set-default " + device[1])
+        items(device[2].replace("模拟立体声","").strip(), device[0], "wpctl set-default " + device[1])
     print('</menu>')
 
     # 亮度
