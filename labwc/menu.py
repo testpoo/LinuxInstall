@@ -126,14 +126,14 @@ def applications():
         "用户名：" + os.popen("whoami").read().strip(),
         "Shell：" + os.popen("echo $SHELL").read().strip(),
         "运行时间：" + os.popen("uptime -p |awk -F' ' '{print $2,$3,$4,$5}' |sed -e 's/ hours, /时/g' -e 's/ minutes/分/g' -e 's/ hour, /时/g' -e 's/ minute/分/g'").read().strip(),
-        "包数量：" + os.popen("dpkg -l |wc -l").read().strip(),
+        "包数量：" + os.popen("pacman -Q | wc -l").read().strip(),
         "分辨率：" + os.popen("wlr-randr |awk '/Modes:/{getline; print}' |awk -F' ' '{print $1}'").read().strip(),
         "磁盘：" + os.popen("cat /proc/partitions |grep -w 'sda' | awk -F' ' '{print $3}' |awk '{printf \"%.1f\",$1/1024/1024}'").read().strip() + "GB",
         "设备名称：" + os.popen("hostnamectl|grep 'Static hostname'|awk -F': ' '{print $2}'").read().strip(),
         "操作系统名称：" + os.popen("hostnamectl|grep 'Operating System'|awk -F': ' '{print $2}'").read().strip(),
         "操作系统类型：" + os.popen("uname -m |sed -e 's/_/__/g'").read().strip(),
-        "发型版：" + os.popen("cat /etc/os-release |grep ID |awk -F'=' '{print $2}'").read().strip(),
-        "发型版版本：" + os.popen("cat /etc/os-release |grep VERSION_CODENAME |awk -F'=' '{print $2}'").read().strip(),
+        "发型版：" + os.popen("cat /etc/os-release |grep ID |grep -v BUILD_ID |awk -F'=' '{print $2}'").read().strip(),
+        "发型版版本：" + os.popen("cat /etc/os-release |grep BUILD_ID |awk -F'=' '{print $2}'").read().strip(),
         "内核版本：" + os.popen("uname -r").read().strip(),
         "处理器：" + os.popen("cat /proc/cpuinfo |grep 'model name' |head -n 1 |awk -F ': ' '{print $2}'").read().strip() + " " + os.popen("cat /proc/cpuinfo |grep 'physical id'|uniq |wc -l").read().strip() + "C "  + os.popen("grep 'core id' /proc/cpuinfo | sort -u |wc -l").read().strip() + "核 "  + os.popen("grep 'processor' /proc/cpuinfo |wc -l").read().strip() + "线程",
         "内存：" + os.popen("cat /proc/meminfo |grep 'MemTotal' |cut -f2 -d:|awk -F' ' '{print int($1)}' |awk '{printf \"%.1f\",$1/1024/1024}'").read().strip() + "GB",
@@ -171,8 +171,8 @@ def applications():
         if cat[0] in app_dicts:
             menus(app_dicts, cat[0], cat[2], cat[3])
     print('<separator />')
-    print('<menu id="about" label="关于Debian" icon="gnome-about-logo">')
-    print('<separator label="关于Debian" />')
+    print('<menu id="about" label="关于Arch" icon="gnome-about-logo">')
+    print('<separator label="关于Arch" />')
     for about in abouts:
         items(about, "tags", "")
     print('</menu>')
@@ -206,7 +206,7 @@ def network():
                 new_ssids.append(new_ssid)
     print('<separator label="WIFI列表" />')
     if choice_ssid != []:
-        items(choice_ssid[1] + " ⭐", choice_ssid[2], "iwctl station wlan0 disconnect")
+        items(choice_ssid[1] + " ✅", choice_ssid[2], "iwctl station wlan0 disconnect")
     for ssid in new_ssids:
         if ssid[1] in new_knowpass:
             items(ssid[1], ssid[2], "iwctl station wlan0 connect " + ssid[1])
