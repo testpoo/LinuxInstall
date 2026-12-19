@@ -1,19 +1,7 @@
 <openbox_menu>
-  <menu id="root-menu" label="" icon="">
-    <item label="锁屏" icon="system-lock-screen">
-      <action name="Execute" command="swaylock -i ~/图片/lock.svg -c 0F4C81" />
-    </item>
-    <item label="重载" icon="reload">
-      <action name="Execute" command="labwc -r" />
-    </item>
-    <item label="退出" icon="system-log-out">
-      <action name="Execute" command="labwc -e" />
-    </item>
-    <item label="重启" icon="system-reboot">
-      <action name="Execute" command="systemctl reboot" />
-    </item>
-    <item label="关机" icon="system-shutdown">
-      <action name="Execute" command="systemctl poweroff -i" />
-    </item>
-  </menu>
+  <menu id="root-menu" label="" icon="" execute="~/.config/labwc/menu.py applications" />
+  <menu id="network-menu" label="" icon="" execute="~/.config/labwc/menu.py network" />
+  <menu id="bluetooth-menu" label="" icon="" execute="~/.config/labwc/menu.py bluetooth" />
+  <menu id="volume-menu" label="" icon="" execute="~/.config/labwc/menu.py volume" />
+  <menu id="tools-menu" label="" icon="" execute="~/.config/labwc/menu.py tools" />
 </openbox_menu>
