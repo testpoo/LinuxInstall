@@ -258,20 +258,31 @@ def volume():
         volume_icon = "audio-volume-medium"
     else:
         volume_icon = "audio-volume-high"
-    devices = os.popen("wpctl status | awk '/Sinks:/{f=1;next} /Sources:/{f=0} f'").read().split('\n')
-    devices = [device for device in devices if device not in (' │  ','')]
-    ndevices = []
-    for device in devices:
-        device = device.split("[vol:")[0].split()
-        if device[1] != '*':
-            device =['',device[1].replace(".","")," ".join(device[2:])]
-        else:
-            device =['audio-card',device[2].replace(".","")," ".join(device[3:])]
-        ndevices.append(device)
+    sinks = os.popen("wpctl list audio sinks").read().split('\n')
+    if sinks != ['']:
+        sinks = [sink.split('\t') for sink in sinks[:-1]]
+    items("声音增加5%", "gtk-add", "sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+;~/.config/labwc/settings.sh volume-notify'")
+    items("声音减少5%", "gtk-remove", "sh -c 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-;~/.config/labwc/settings.sh volume-notify'")
+    items("声音静音", "audio-volume-muted", "sh -c 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;~/.config/labwc/settings.sh volume-notify'")
+    print('<separator label="音量" />')
     items(volume + "% 声音", volume_icon, "")
-    print('<separator label="默认声卡选择" />')
-    for device in ndevices:
-        items(device[2].replace("模拟立体声","").strip(), device[0], "wpctl set-default " + device[1])
+    print('<separator label="扬声器选择" />')
+    for sink in sinks:
+        sink[1] = os.popen("wpctl inspect " + sink[0] + " |grep node.description").read().split("=")[1].replace('"','').replace(" 模拟立体声","")
+        if sink[3] == ' ':
+            items(sink[1], '', "wpctl set-default " + sink[0])
+        else:
+            items(sink[1], 'audio-card', "")
+    print('<separator label="声卡开关" />')
+    devices = os.popen("wpctl list audio devices").read().split('\n')
+    if devices != ['']:
+        devices = [device.split('\t') for device in devices[:-1]]
+    for device in devices:
+        card = os.popen("wpctl inspect " + device[0] + " | grep device.description").read().split("=")[1].replace('"','')
+        if os.popen('grep "' + device[1] + '=off$" /home/poo/.local/state/wireplumber/default-profile').read() == '':
+            items(card, 'audio-card', "/home/poo/.config/labwc/menu.py audiocardoffon " + device[1])
+        else:
+            items(card, 'gtk-close', "/home/poo/.config/labwc/menu.py audiocardoffon " + device[1])
     print('</openbox_pipe_menu>')
 
 def tools():
@@ -290,6 +301,20 @@ def tools():
         items("触摸板打开", "input-touchpad-symbolic", "~/.config/labwc/settings.sh touchpad")
     print('</openbox_pipe_menu>')
 
+def audiocardoffon(card):
+    path = "/home/poo/.local/state/wireplumber/default-profile"
+    if os.path.exists(path):
+        if os.popen('grep "' + card + '=off$" ' + path).read() == '':
+            with open(path, "a+") as f:
+                if os.popen('grep "\[default-profile\]$" ' + path).read() == '':
+                    f.write("[default-profile]\n" + card + "=off\n")
+                else:
+                    f.write(card + "=off\n")
+
+        else:
+            os.system('sed -i "/^' + card + '=off/d" ' + path)
+        os.system("systemctl --user restart wireplumber")
+
 if sys.argv[1] == "applications":
     applications()
 elif sys.argv[1] == "network":
@@ -300,3 +325,5 @@ elif sys.argv[1] == "volume":
     volume()
 elif sys.argv[1] == "tools":
     tools()
+elif sys.argv[1] == "audiocardoffon":
+    audiocardoffon(sys.argv[2])

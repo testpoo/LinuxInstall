@@ -67,7 +67,7 @@ network() {
         else
             echo "<icon>network-wireless-signal-weak</icon>"
         fi
-        echo "<tool>网络连接正常 $(iwctl station wlan0 show | grep 'Connected network' | awk -F' ' '{print $3}')</tool>"
+        echo "<tool>网络连接到 $(iwctl station wlan0 show | grep 'Connected network' | awk -F' ' '{print $3}')</tool>"
     else
         echo "<icon>network-wireless-offline</icon>"
         echo "<tool>网络连接失败</tool>"
